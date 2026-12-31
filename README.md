@@ -71,6 +71,13 @@ sequenceDiagram
 - **Input & Security Validation (`v0.2.1`):**
   - Strict URL protocol whitelist (`http://` / `https://` only) rejecting `javascript:` / `data:` URLs with `HTTP 400`.
   - HTML tag stripping (`<` / `>`), length caps, digits-only WhatsApp sanitization, and numeric price bounds (`0..1_000_000_000`) on `POST /stores`, `POST /products`, and `POST /chats`.
+- **Buyer & Seller Authentication (`v0.2.2`):**
+  - `POST /api/v1/auth/register` (`role: 'buyer' | 'seller'`, **auto-creates store** for sellers), `POST /api/v1/auth/login`, `GET /api/v1/auth/me`.
+  - Uses Node built-in `crypto.scryptSync` + per-user salt + `timingSafeEqual` + signed HMAC-SHA256 tokens.
+  - **Pre-seeded Demo Accounts (password: `demo1234`):**
+    - Buyer: `buyer@compastian.com`
+    - Seller Official (`Compastian Official`): `seller@compastian.com`
+    - Seller Mitra (`Nusantara Web Studio`): `raka@nusantara.id`
 - **11 Core Featured Items (`catalog/src/products/seed.data.ts`):**
   - **5 Free / Open-Source Apps:** `D-Slim`, `TVKu`, `Ketuk2x`, `MyNotes & FX Radar`, `Automation Builder Studio`.
   - **6 Custom Services (`Layanan & Jasa`):** Website & Landing Page, Enterprise Web/ERP/CRM, Mobile Android/Expo, Telegram Bot & Automation, Desktop App, and Digital Event Invitation.
