@@ -1,0 +1,16 @@
+services:
+  nestjs-catalog:
+    build: .
+    container_name: compastian-nestjs-catalog
+    ports: ["8201:8201"]
+    environment:
+      PORT: "8201"
+      MONGODB_URI: mongodb://compastian:compastian_dev_mongo@mongodb:27017/catalog_db?authSource=admin
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://compastian:compastian_dev_rmq@rabbitmq:5672
+    networks: [compastian_mesh]
+    restart: unless-stopped
+
+networks:
+  compastian_mesh:
+    external: true
