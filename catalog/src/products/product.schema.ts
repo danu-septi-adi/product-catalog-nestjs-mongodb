@@ -17,6 +17,9 @@ export interface ProductRecord {
   image: string;
   externalUrl: string;
   featured: boolean;
+  storeId?: string;
+  storeName?: string;
+  isOfficial?: boolean;
 }
 
 export interface ProductDocument extends ProductRecord, Document {}
@@ -39,6 +42,9 @@ export const ProductSchema = new Schema<ProductDocument>(
     image: { type: String, required: true },
     externalUrl: { type: String, default: '' },
     featured: { type: Boolean, default: false },
+    storeId: { type: String, default: 'store-official', index: true },
+    storeName: { type: String, default: 'Compastian Official' },
+    isOfficial: { type: Boolean, default: false },
   },
   { timestamps: true, versionKey: false },
 );
