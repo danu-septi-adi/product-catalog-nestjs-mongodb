@@ -67,7 +67,10 @@ sequenceDiagram
 - **10 Multi-Vendor Stores & 200 Auto-Seeded Products (`catalog/src/products/stores.seed.ts`):**
   - **1 Official Store (`Compastian Official`):** 5 free open-source apps (`D-Slim`, `TVKu`, `Ketuk2x`, `MyNotes`, `Automation Builder`) + 6 core services + 9 official offerings (**20 items**).
   - **9 Simulated Merchant Stores:** Nusantara Web Studio, Karya Mobile Labs, AutoBot Indonesia, KasirKita POS, Kreatif UI Kit, Moment Digital, Akademia Digital, DataBijak Analytics, Solusi IT Nusantara (**20 items each = 200 total**).
-  - **REST Endpoints:** `GET/POST /api/v1/stores`, `GET/POST /api/v1/products` (supports `?storeId=`), `GET/POST /api/v1/chats` (in-app negotiation demo).
+  - **REST Endpoints:** `GET/POST /api/v1/stores`, `GET/POST /api/v1/products` (supports `?storeId=`), `GET/POST /api/v1/chats` (real **2-way Buyer ↔ Seller** negotiation persistence accepting `sender: 'buyer' | 'seller'`).
+- **Input & Security Validation (`v0.2.1`):**
+  - Strict URL protocol whitelist (`http://` / `https://` only) rejecting `javascript:` / `data:` URLs with `HTTP 400`.
+  - HTML tag stripping (`<` / `>`), length caps, digits-only WhatsApp sanitization, and numeric price bounds (`0..1_000_000_000`) on `POST /stores`, `POST /products`, and `POST /chats`.
 - **11 Core Featured Items (`catalog/src/products/seed.data.ts`):**
   - **5 Free / Open-Source Apps:** `D-Slim`, `TVKu`, `Ketuk2x`, `MyNotes & FX Radar`, `Automation Builder Studio`.
   - **6 Custom Services (`Layanan & Jasa`):** Website & Landing Page, Enterprise Web/ERP/CRM, Mobile Android/Expo, Telegram Bot & Automation, Desktop App, and Digital Event Invitation.

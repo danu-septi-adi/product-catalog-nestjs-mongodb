@@ -181,33 +181,25 @@ export class ProductsService implements OnModuleInit {
     storeId: string;
     productSlug: string;
     productName: string;
+    sender?: 'buyer' | 'seller';
     senderName: string;
     text: string;
   }): ChatMessageRecord[] {
     const now = new Date().toISOString();
-    const userMsg: ChatMessageRecord = {
-      id: `m-${Date.now()}-u`,
-      ...input,
-      sender: 'buyer',
-      createdAt: now,
-    };
-    this.chats.push(userMsg);
-
-    const store = this.stores.find((s) => s.id === input.storeId);
-    const replyText = `Halo ${input.senderName}! Terima kasih sudah menghubungi ${store?.name || 'Compastian Official'} untuk "${input.productName}". Pesan Anda sudah kami terima. (Mode demo: negosiasi & kesepakatan akhir bisa dilanjutkan lewat WhatsApp/Email sebelum pembayaran otomatis Midtrans aktif.)`;
-    const sellerMsg: ChatMessageRecord = {
-      id: `m-${Date.now()}-s`,
+    const role: 'buyer' | 'seller' = input.sender === 'seller' ? 'seller' : 'buyer';
+    const msg: ChatMessageRecord = {
+      id: `m-${Date.now()}-${role[0]}`,
       threadId: input.threadId,
       storeId: input.storeId,
       productSlug: input.productSlug,
       productName: input.productName,
-      sender: 'seller',
-      senderName: store?.name || 'Compastian Official',
-      text: replyText,
-      createdAt: new Date(Date.now() + 200).toISOString(),
+      sender: role,
+      senderName: input.senderName,
+      text: input.text,
+      createdAt: now,
     };
-    this.chats.push(sellerMsg);
+    this.chats.push(msg);
     if (this.chats.length > 1000) this.chats = this.chats.slice(-1000);
-    return [userMsg, sellerMsg];
+    return [msg];
   }
 }
