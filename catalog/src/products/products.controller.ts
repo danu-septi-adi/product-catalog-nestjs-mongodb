@@ -1,5 +1,6 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Headers, Param, Post, Query } from '@nestjs/common';
 import { ProductsService } from './products.service.js';
+import { AuthService } from '../auth/auth.service.js';
 import type { ProductRecord } from './product.schema.js';
 
 const cleanText = (v: unknown, max = 300): string =>
@@ -20,7 +21,10 @@ const isSafeUrl = (v: unknown): boolean => {
 
 @Controller('api/v1')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(
+    private readonly productsService: ProductsService,
+    private readonly authService: AuthService,
+  ) {}
 
   @Get('stores')
   async listStores() {
@@ -77,7 +81,15 @@ export class ProductsController {
   }
 
   @Post('products')
-  async createProduct(@Body() body: ProductRecord) {
+  async createProduct(@Body() body: ProductRecord, @Headers('authorization') authHeader?: string) {
+    const user = this.authService.verifyToken(authHeader);
+    if (user.role !== 'seller' || !user.storeId) {
+      throw new ForbiddenException('Hanya akun Penjual (Seller) yang dapat mengelola produk toko');
+    }
+    const requestedStore = cleanText(body?.storeId, 80);
+    if (requestedStore && requestedStore !== user.storeId) {
+      throw new ForbiddenException('Anda hanya dapat menambahkan produk ke toko Anda sendiri');
+    }
     const name = cleanText(body?.name, 120);
     const summary = cleanText(body?.summary, 400);
     if (!name || !summary) {
@@ -97,14 +109,25 @@ export class ProductsController {
       description: cleanText(body?.description || summary, 1000),
       price,
       category: cleanText(body?.category, 60) || 'Layanan & Jasa',
-      storeId: cleanText(body?.storeId, 80) || 'store-official',
+      storeId: user.storeId,
+      storeName: user.storeName || user.name,
     });
     return { status: 'created', data: created };
   }
 
   @Delete('products/:slug')
-  async deleteProduct(@Param('slug') slug: string) {
-    return this.productsService.remove(cleanText(slug, 120));
+  async deleteProduct(@Param('slug') slug: string, @Headers('authorization') authHeader?: string) {
+    const user = this.authService.verifyToken(authHeader);
+    if (user.role !== 'seller' || !user.storeId) {
+      throw new ForbiddenException('Hanya akun Penjual (Seller) yang dapat menghapus produk toko');
+    }
+    const cleanSlug = cleanText(slug, 120);
+    const existing = await this.productsService.findBySlug(cleanSlug);
+    const ownerStoreId = existing.storeId || 'store-official';
+    if (ownerStoreId !== user.storeId) {
+      throw new ForbiddenException('Anda hanya dapat menghapus produk di toko Anda sendiri');
+    }
+    return this.productsService.remove(cleanSlug);
   }
 
   @Get('chats')
