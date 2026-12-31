@@ -9,6 +9,22 @@ Product & Services Catalog microservice for the **Compastian Group** ecosystem â
 
 ---
 
+## Business Process & Data Flow
+
+```mermaid
+flowchart TD
+    Start(["Service Boot (:8201)"]) --> Connect{"Connect MongoDB<br/>(catalog_db)"}
+    Connect -->|"Success"| Upsert["Idempotent Upsert<br/>11 Seed Items ($setOnInsert)"]
+    Connect -->|"Unavailable"| Mem["In-Memory Seed Fallback<br/>(11 Items Ready)"]
+    Upsert --> API["REST API<br/>/api/v1/products & /categories"]
+    Mem --> API
+    API --> Market["Next.js Marketfront (:3000)"]
+    API --> Dash["React AI Command (:5173)"]
+    API --> BI["FastAPI Analytics (:8404)"]
+```
+
+---
+
 ## Features
 
 - **11 Auto-Seeded Catalog Items (`catalog/src/products/seed.data.ts`):**
