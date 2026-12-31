@@ -23,6 +23,43 @@ flowchart TD
     API --> BI["FastAPI Analytics (:8404)"]
 ```
 
+### System Data Handling Workflow
+
+```mermaid
+sequenceDiagram
+    participant Boot as NestJS Startup
+    participant Svc as ProductsService
+    participant Mongo as MongoDB (catalog_db)
+    participant Mem as In-Memory Seed Store
+    participant Client as Marketfront / Dashboard
+
+    Boot->>Svc: onModuleInit()
+    Svc->>Mongo: Connect (timeout 2.5s)
+    alt MongoDB Available
+        loop Each of 11 Seed Items
+            Svc->>Mongo: updateOne({ slug }, { $setOnInsert: item }, { upsert: true })
+        end
+        Mongo-->>Svc: Storage = "mongodb" (Idempotent)
+    else MongoDB Unavailable
+        Svc->>Mem: Clone SEED_PRODUCTS (11 items)
+        Mem-->>Svc: Storage = "memory-fallback"
+    end
+
+    Client->>Svc: GET /api/v1/products?q=...&category=...
+    alt Storage = mongodb
+        Svc->>Mongo: find(filter).sort({ featured: -1, name: 1 }).lean()
+        Mongo-->>Svc: Product Records
+    else Storage = memory-fallback
+        Svc->>Mem: Filter by category, name, summary, techStack
+        Mem-->>Svc: Product Records
+    end
+    Svc-->>Client: 200 OK { storage, count, data[] }
+
+    Client->>Svc: POST /api/v1/products (or DELETE /:slug)
+    Svc->>Mongo: Persist / Delete (or update Memory Store)
+    Svc-->>Client: Updated Record / 404 NotFoundException
+```
+
 ---
 
 ## Features
