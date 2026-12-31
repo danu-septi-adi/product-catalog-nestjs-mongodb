@@ -79,29 +79,46 @@ sequenceDiagram
 
 ---
 
-## Quick Start (Docker)
+## Setup Tutorial
+
+### Option A — With Docker (Recommended)
+
+**Prerequisites:** Docker Desktop / Docker Engine + Compose v2.
 
 ```bash
-# Ensure shared network exists (once)
+# 1. Clone repo
+git clone https://github.com/danu-septi-adi/product-catalog-nestjs-mongodb.git
+cd product-catalog-nestjs-mongodb
+
+# 2. Create shared ecosystem network (once)
 docker network create compastian_mesh
 
-# Build and start Catalog API (connects to mongodb:27017 on compastian_mesh)
+# 3. Build and start Catalog API (connects to mongodb:27017 on compastian_mesh)
 docker compose up -d --build
-```
 
-Verify:
-
-```bash
+# 4. Verify live MongoDB connection & 11 seeded items
 curl http://localhost:8201/api/v1/products
 ```
 
-## Local Development
+### Option B — Without Docker (Local Node.js)
+
+**Prerequisites:** Node.js `20+` (MongoDB optional — automatically uses `memory-fallback` when offline).
 
 ```bash
-cd catalog
+# 1. Clone & install dependencies
+git clone https://github.com/danu-septi-adi/product-catalog-nestjs-mongodb.git
+cd product-catalog-nestjs-mongodb/catalog
 npm install
+
+# 2. Development mode (hot reload)
 npm run start:dev
+
+# 3. Production build & run
+npm run build
+npm run start:prod
 ```
+
+Verify: `http://localhost:8201/api/v1/products` (returns `storage: "mongodb"` or `"memory-fallback"`).
 
 ## License
 
