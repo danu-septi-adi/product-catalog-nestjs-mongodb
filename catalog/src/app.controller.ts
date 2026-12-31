@@ -37,9 +37,11 @@ const CONSOLE_HTML = `<!doctype html>
     header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-radius:999px;margin-bottom:24px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:14.5px;letter-spacing:.05em}
     .brand img{height:32px;width:auto}
-    nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-    nav a{color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:500} nav a:hover{color:var(--pri)}
-    .btn{background:linear-gradient(180deg,#ff7a2f,#e8590c);color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;text-decoration:none}
+    nav{display:flex;gap:12px;flex-wrap:nowrap;align-items:center}
+    nav a{color:#cbd5e1;text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap} nav a:hover{color:var(--pri)}
+    .burger{display:none;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer;font-size:17px;flex-shrink:0}
+    header.open nav{display:flex;flex-direction:column;align-items:stretch;width:100%;padding-top:12px;margin-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+    .btn{background:linear-gradient(180deg,#ff7a2f,#e8590c);color:#fff;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;text-decoration:none;text-align:center}
     .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}
     .card{padding:20px} .val{font-size:26px;font-weight:800;margin-top:6px}
     .mono{font-family:ui-monospace,Consolas,monospace} .muted{color:var(--muted);font-size:13px}
@@ -49,6 +51,7 @@ const CONSOLE_HTML = `<!doctype html>
     th{position:sticky;top:0;background:#0d111a;color:var(--sec);font-family:ui-monospace,Consolas,monospace;font-size:10.5px;text-transform:uppercase}
     .m{padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;font-family:ui-monospace,Consolas,monospace}
     .g{background:rgba(16,185,129,.15);color:#6ee7b7}.p{background:rgba(255,106,26,.2);color:#fdba74}.d{background:rgba(244,63,94,.18);color:#fda4af}
+    @media(max-width:960px){nav{display:none}.burger{display:inline-flex}}
     @media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:520px){.kpis{grid-template-columns:1fr} header{border-radius:18px}}
   </style>
@@ -61,6 +64,7 @@ const CONSOLE_HTML = `<!doctype html>
     </div>
     <header class="glass">
       <a class="brand" href="/"><img src="/brand/logo-cg-dark-bg.png" alt="Compastian Group" />COMPASTIAN <span style="font-weight:400;color:#9ca3af">CATALOG API</span></a>
+      <button type="button" class="burger" aria-label="Buka menu" aria-expanded="false" onclick="const h=this.closest('header');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'✕':'☰';">☰</button>
       <nav>
         <a href="http://localhost:3000/" target="_blank">Marketfront ↗</a>
         <a href="http://localhost:5173/" target="_blank">Command ↗</a>

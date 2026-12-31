@@ -5,7 +5,17 @@
 ![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-Product & Services Catalog microservice for the **Compastian Group** ecosystem — powering the Next.js Marketfront (`customer-portal-nextjs-ts`) with **auto-seeded products and services**, idempotent MongoDB upsert, and graceful in-memory fallback.
+Product & Services Catalog microservice for the **Compastian Group** ecosystem — powering the Next.js Marketfront (`customer-portal-nextjs-ts`) with **auto-seeded products and services**, idempotent MongoDB upsert, **Global RBAC & Auto-Role Chat**, and a **built-in Obsidian Glass API Console (`http://localhost:8201/`)**.
+
+---
+
+## Screenshots (Built-in API Console • `http://localhost:8201/`)
+
+| Desktop (`1440×900`) | Laptop (`1024×768`) |
+| :---: | :---: |
+| ![Desktop](./docs/screenshots/desktop.jpg) | ![Laptop](./docs/screenshots/laptop.jpg) |
+| **Tablet (`768×1024`)** | **Mobile (`390×844` • `☰` Burger • `0px` Overflow)** |
+| ![Tablet](./docs/screenshots/tablet.jpg) | ![Mobile](./docs/screenshots/mobile.jpg) |
 
 ---
 
