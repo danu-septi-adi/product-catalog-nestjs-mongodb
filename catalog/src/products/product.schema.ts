@@ -49,5 +49,11 @@ export const ProductSchema = new Schema<ProductDocument>(
   { timestamps: true, versionKey: false },
 );
 
+// High-value compound & text indexes for fast filtering, sorting & search on large catalogs
+ProductSchema.index({ storeId: 1, featured: -1, rating: -1 });
+ProductSchema.index({ category: 1, price: 1, rating: -1 });
+ProductSchema.index({ isOfficial: -1, featured: -1, name: 1 });
+ProductSchema.index({ name: 'text', summary: 'text', category: 'text' });
+
 export const ProductModel =
   mongoose.models.Product || mongoose.model<ProductDocument>('Product', ProductSchema);

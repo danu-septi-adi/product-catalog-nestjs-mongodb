@@ -59,11 +59,29 @@ export class ProductsController {
     @Query('q') q?: string,
     @Query('category') category?: string,
     @Query('storeId') storeId?: string,
+    @Query('page') pageRaw?: string,
+    @Query('limit') limitRaw?: string,
   ) {
-    const data = await this.productsService.findAll({ q: cleanText(q, 100), category: cleanText(category, 60), storeId: cleanText(storeId, 80) });
+    const all = await this.productsService.findAll({
+      q: cleanText(q, 100),
+      category: cleanText(category, 60),
+      storeId: cleanText(storeId, 80),
+    });
+    const total = all.length;
+    const limitNum = Number(limitRaw);
+    const hasPaging = Number.isFinite(limitNum) && limitNum > 0;
+    const limit = hasPaging ? Math.min(200, Math.floor(limitNum)) : total || 1;
+    const pageNum = Number(pageRaw);
+    const page = Number.isFinite(pageNum) && pageNum > 0 ? Math.floor(pageNum) : 1;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const data = hasPaging ? all.slice((page - 1) * limit, page * limit) : all;
     return {
       storage: this.productsService.getStorageMode(),
       count: data.length,
+      total,
+      page,
+      limit,
+      totalPages,
       data,
     };
   }
@@ -137,33 +155,46 @@ export class ProductsController {
   }
 
   @Post('chats')
-  sendChat(
+  async sendChat(
+    @Headers('authorization') authHeader: string | undefined,
     @Body()
     body: {
       threadId?: string;
       storeId?: string;
       productSlug?: string;
       productName?: string;
-      sender?: 'buyer' | 'seller';
-      senderName?: string;
       text?: string;
     },
   ) {
+    const user = this.authService.verifyToken(authHeader);
     const threadId = cleanText(body?.threadId, 160);
     const text = cleanText(body?.text, 1000);
     if (!threadId || !text) {
       throw new BadRequestException('threadId and text are required');
     }
-    const sender: 'buyer' | 'seller' = body?.sender === 'seller' ? 'seller' : 'buyer';
+    const productSlug = cleanText(body?.productSlug, 120);
+    let targetStoreId = cleanText(body?.storeId, 80) || 'store-official';
+    let productName = cleanText(body?.productName, 140) || 'Produk';
+    if (productSlug) {
+      try {
+        const prod = await this.productsService.findBySlug(productSlug);
+        targetStoreId = prod.storeId || targetStoreId;
+        productName = prod.name || productName;
+      } catch {}
+    }
+    // Server automatically derives sender role from authenticated account & store ownership
+    const isStoreOwner = user.role === 'seller' && Boolean(user.storeId) && user.storeId === targetStoreId;
+    const sender: 'buyer' | 'seller' = isStoreOwner ? 'seller' : 'buyer';
+    const senderName = isStoreOwner ? (user.storeName || user.name) : user.name;
     const messages = this.productsService.sendChat({
       threadId,
-      storeId: cleanText(body?.storeId, 80) || 'store-official',
-      productSlug: cleanText(body?.productSlug, 120),
-      productName: cleanText(body?.productName, 140) || 'Produk',
+      storeId: targetStoreId,
+      productSlug,
+      productName,
       sender,
-      senderName: cleanText(body?.senderName, 60) || (sender === 'seller' ? 'Penjual' : 'Pembeli'),
+      senderName,
       text,
     });
-    return { status: 'sent', data: messages };
+    return { status: 'sent', role: sender, senderName, data: messages };
   }
 }
