@@ -1,5 +1,7 @@
 # Compastian Group — Product Catalog API (NestJS + MongoDB)
 
+**[English](./README.md) · [Bahasa Indonesia](./README.id.md)**
+
 ![NestJS](https://img.shields.io/badge/NestJS-TypeScript-E0234E?logo=nestjs&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Multi--Stage-2496ED?logo=docker&logoColor=white)
